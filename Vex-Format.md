@@ -57,6 +57,7 @@ Size increased to 77MB when I output the nodes along ways attempting to assist d
 With VEx "primed" (i.e. an extract was already performed so most releavent pages are in memory) we output the whole state of Oregon.
 - 14 sec to PBF (using protobuf-c generated encoding functions)
 - 2.2 sec to VEX + 4.1 sec to gzip the stream = 6.3 sec (using custom code calling low-level protobuf-c functions)
+- 55% speedup
 - 100MB for Oregon PBF / 58MB for Oregon VEX (42% reduction)
 
 The gzip work could conceivably be pipelined using a second thread, or you could just let the web server do it (transfer-encoding). LZMAed VEX (using xz) is much slower and only very slightly smaller, not worth the slowdown.
