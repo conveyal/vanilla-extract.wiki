@@ -28,7 +28,7 @@ Terms in **bold** are nonterminals and those in _italics_ are terminals or varia
 
 We can write and read **strings**, **vuints**, **vsints**, and raw **bytes** using the functions provided in the Protobuf libraries. In Java this includes the CodedOutputStream, which can wrap a GzipOutputStream and produce VEX output with very simple code: the above set of production rules define a format that can be consumed entirely left-to-right by a recursive descent parser.
 
-## Experiments
+## Size Experiments
 
 Using the crude implementation already in VEX, the writing speed appears to be several times faster than Protobuf-C generated code.
 
@@ -51,3 +51,12 @@ Conversion of Portland Oregon PBF file to VEX in Java
 - 4 sec to convert directly from PBF to VEX without using MapDB
 
 Size increased to 77MB when I output the nodes along ways attempting to assist delta compression. The order of the nodes and ways also matters, and by using a MapDB TreeMap we output them in order of increasing ID.
+
+## Speed Experiments
+
+With VEx "primed" (i.e. an extract was already performed so most releavent pages are in memory) we output the whole state of Oregon.
+- 14 sec to PBF (using protobuf-c generated encoding functions)
+- 2.2 sec to VEX + 4.1 sec to gzip the stream = 6.3 sec (using custom code calling low-level protobuf-c functions)
+- 100MB for Oregon PBF / 58MB for Oregon VEX (42% reduction)
+
+The gzip work could conceivably be pipelined using a second thread, or you could just let the web server do it (transfer-encoding). LZMAed VEX (using xz) is much slower and only very slightly smaller, not worth the slowdown.
