@@ -6,7 +6,7 @@
 1. Each **block** begins with an **element_type** as a **vuint**, followed by a series of N **elements**, followed by a _zero_ then the _number of elements_, both as **vuints**.
 1. The **element_type** is a numeric code from zero to three, meaning _node_, _way_, _relation_, or _end_ respectively.
 1. All **elements** within a **block** are of the same type, which is either **node** or **way** or **relation**. 
-1. The final **block** in the **vexfile** always contains zero **elements** and has the **block_type** _end_.
+1. The final **block** in the **vexfile** always contains zero **elements** and has the **element_type** _end_.
 1. All **elements** begin with a **common** segment, which consists of an **id_delta** and a **list** of **tags**.
 1. An **id_delta** is the difference between this **element**'s OSM ID and that of the previous **element** in the same **block** as a **vsint**.
 1. An **id_delta** may not be _zero_; this allows us to spot the end of a series of **elements**.
@@ -30,29 +30,29 @@ We can write and read **strings**, **vuints**, **vsints**, and raw **bytes** usi
 
 ## Size Experiments
 
-Using the crude implementation already in VEX, the writing speed appears to be several times faster than Protobuf-C generated code.
-
-Conversion of Netherlands PBF file to VEX in Java
+Conversion of Netherlands PBF file to VEX in Java:
 - Duration 5 minutes for round-trip through MapDB
 - 941M PBF / 620M VEX format
 - About 35% reduction in size relative to PBF
 - 3 minutes 20 seconds to convert directly without MapDB
 
-Conversion of New York State PBF file to VEX in Java 
+Conversion of New York State PBF file to VEX in Java: 
 - 130M PBF / 72M VEX
 - 30 sec to write VEX file out of MapDB (not including loading PBF into MapDB)
 - 45% reduction in size relative to PBF
 - 27 sec to convert directly via a PBF Parser with no MapDB
 
-Conversion of Portland Oregon PBF file to VEX in Java
+Conversion of Portland Oregon PBF file to VEX in Java:
 - 16MB PBF / 11MB VEX
 - 10 sec to read PBF into MapDB, 4 sec to write VEX out from MapDB
 - About 31% reduction in size relative to PBF
 - 4 sec to convert directly from PBF to VEX without using MapDB
 
-Size increased to 77MB when I output the nodes along ways attempting to assist delta compression. The order of the nodes and ways also matters, and by using a MapDB TreeMap we output them in order of increasing ID.
+New York size increased to 77MB when I output the nodes along ways attempting to assist delta compression. The order of the nodes and ways also matters, and by using a MapDB TreeMap we output them in order of increasing ID.
 
 ## Speed Experiments
+
+Using the crude implementation already in VEX, the native format writing speed appears to be about twice as fast as PBF.
 
 With VEx "primed" (i.e. an extract was already performed so most releavent pages are in memory) we output the whole state of Oregon.
 - 14 sec to PBF (using protobuf-c generated encoding functions)
