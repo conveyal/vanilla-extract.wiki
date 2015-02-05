@@ -41,6 +41,6 @@ New York: 130M PBF / 72M VEX format.
 
 Portland: 16MB PBF / 11MB VEX format.
 - 10 sec to read PBF into MapDB, 4 sec to write VEX out from MapDB, about 68% of PBF size.
- - 4 sec to convert directly from PBF to VEX without using MapDB.
+- 4 sec to convert directly from PBF to VEX without using MapDB.
 
 Size increased to 77MB when I output the nodes along ways attempting to assist delta compression. The order of the nodes and ways also matters, and by using a MapDB TreeMap we output them in order of increasing ID.
