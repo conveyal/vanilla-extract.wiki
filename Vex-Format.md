@@ -28,3 +28,19 @@ Terms in **bold** are nonterminals and those in _italics_ are terminals or varia
 
 We can write and read **strings**, **vuints**, **vsints**, and raw **bytes** using the functions provided in the Protobuf libraries. In Java this includes the CodedOutputStream, which can wrap a GzipOutputStream and produce VEX output with very simple code: the above set of production rules define a format that can be consumed entirely left-to-right by a recursive descent parser.
 
+## Experiments
+
+Conversion of Netherlands PBF file to VEX via MapDB. 
+- Duration 5 minutes.
+- 941M PBF / 620M VEX format. About 35% reduction in space.
+
+New York: 130M PBF / 72M VEX format.
+- 30 sec to write VEX file out of MapDB (not including loading PBF into MapDB)
+- 55% of the PBF size.
+- 27 sec to convert it directly via a PBF Parser with no MapDB.
+
+Portland: 16MB PBF / 11MB VEX format.
+- 10 sec to read PBF into MapDB, 4 sec to write VEX out from MapDB, about 68% of PBF size.
+ - 4 sec to convert directly from PBF to VEX without using MapDB.
+
+Size increased to 77MB when I output the nodes along ways attempting to assist delta compression. The order of the nodes and ways also matters, and by using a MapDB TreeMap we output them in order of increasing ID.
