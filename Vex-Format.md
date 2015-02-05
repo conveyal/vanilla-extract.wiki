@@ -30,19 +30,21 @@ We can write and read **strings**, **vuints**, **vsints**, and raw **bytes** usi
 
 ## Experiments
 
-Conversion of Netherlands PBF file to VEX 
+Using the crude implementation already in VEX, the writing speed appears to be several times faster than Protobuf-C generated code.
+
+Conversion of Netherlands PBF file to VEX in Java
 - Duration 5 minutes for round-trip through MapDB
 - 941M PBF / 620M VEX format
 - About 35% reduction in size relative to PBF
 - 3 minutes 20 seconds to convert directly without MapDB
 
-Conversion of New York State PBF file to VEX 
+Conversion of New York State PBF file to VEX in Java 
 - 130M PBF / 72M VEX
 - 30 sec to write VEX file out of MapDB (not including loading PBF into MapDB)
 - 45% reduction in size relative to PBF
 - 27 sec to convert directly via a PBF Parser with no MapDB
 
-Conversion of Portland Oregon PBF file to VEX 
+Conversion of Portland Oregon PBF file to VEX in Java
 - 16MB PBF / 11MB VEX
 - 10 sec to read PBF into MapDB, 4 sec to write VEX out from MapDB
 - About 31% reduction in size relative to PBF
