@@ -73,6 +73,10 @@ Conversion of Portland Oregon PBF file to VEX in Java:
 - About 31% reduction in size relative to PBF
 - 4 sec to convert directly from PBF to VEX without using MapDB
 
+Loading the entire planet.pbf on dev.opentripplanner.org to an SSD:
+- 26GB PBF loaded into MapDB in just under 2 hours
+- Wrote out VEX in 1 hour 17 minutes, size 17GB (but metadata was stripped)
+
 New York size increased to 77MB when I output the nodes along ways attempting to assist delta compression. The order of the nodes and ways also matters, and by using a MapDB TreeMap we output them in order of increasing ID.
 
 ## Speed Experiments
