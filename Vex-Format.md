@@ -30,6 +30,8 @@ We can write and read **strings**, **vuints**, **vsints**, and raw **bytes** usi
 
 ## Size Experiments
 
+_NOTE_ that some size reduction is due to loss of metadata. Be careful to compare only files that do not have any metadata.
+ 
 Conversion of Netherlands PBF file to VEX in Java:
 - Duration 5 minutes for round-trip through MapDB
 - 941M PBF / 620M VEX format
