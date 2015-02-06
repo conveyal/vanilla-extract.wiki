@@ -1,4 +1,27 @@
-## Grammar 
+## Rationale
+
+The PBF format appeared at the end of 2010 as a compact binary alternative to the voluminous XML representation of OpenStreetMap data. It was a major step forward, reducing the size of files by half or more and making OSM processing much less resource-intensive. Despite my appreciation for the benefits of the PBF format, having now written several pieces of software that consume and produce it, I have come to the conclusion that PBF is significantly more complicated than necessary to realize its compactness and speed objectives.
+
+While working on Vanilla Extract I created a very simple debug output format -- a concise textual representation of OSM data. On a hunch I applied a couple of the most effective tricks from PBF (delta compression and variable-byte zigzag encoding), piped it through gzip, and was pleasantly surprised to discover output that was consistently smaller than PBF, despite the simplicity of the code that produced it.
+
+## Difficulties with PBF
+
+1. PBF has a multi-level structure. Optionally compressed Blobs contain PrimitiveBlocks, which containing PrimitiveGroups, which finally contain lists of OSM entities. While breaking the file into blocks is reasonable, this layering strikes me as unnecessarily complex.
+
+2. There is heavy use of parallel arrays to avoid Protobuf adding integer "tags" to each stored field. This need to circumvent the natural mapping of one Protobuf message to each OSM entity (i.e. one Protobuf type to each OSM entity type) is a sign that Protobuf is not an ideal fit for OSM data when maximum compactness is desired.
+
+3. String tables are used to elide highly repetitive strings such as tag keys. But because PBF blocks are usually gzipped, these string tables are redundant: gzip compression amounts to building a very efficient lookup table for all data in the stream, strings or otherwise.
+
+4. Encoding and decoding the PBF format requires quite a bit of additional code beyond that generated from its Protobuf specifications, leaving some doubt as to whether Protobuf is a good match for OSM data at all. 
+
+## The most effective elements of PBF
+
+The aspect of Protobuf that PBF benefits from the most is the variable-byte zigzag encoding of integers, which PBF applies to delta-coded fixed-precision coordinates. This technique in isolation yields a _better_ compression rate than PBF when coupled to a general purpose compression library like gzip. Interestingly, even storing the delta-coded values as fixed-width integers yields output roughly the same size as PBF; gzip is quite effective at eliding all the empty space and repeated small numbers.
+
+In conclusion, we can achieve compression ratios and processing speeds significantly better than those of PBF with file formats that are much simpler to implement. The unnecessary complexity and resource intensiveness of producing and consuming the current OSM formats may have a negative effect on the development of OSM infrastructure components. Therefore I encourage the OSM community to consider the possibility of a much simpler binary format.
+
+
+## Vex Format Grammar 
 
 1. A **vexfile** is a gzipped stream of **bytes**. 
 1. It contains a **header** then a series of **blocks**, followed by the _number of blocks_ as a **vuint**.
