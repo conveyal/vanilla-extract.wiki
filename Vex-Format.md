@@ -90,3 +90,52 @@ With VEx "primed" (i.e. an extract was already performed so most releavent pages
 - 100MB for Oregon PBF / 58MB for Oregon VEX (42% reduction)
 
 The gzip work could conceivably be pipelined using a second thread, or you could just let the web server do it (transfer-encoding). LZMAed VEX (using xz) is much slower and only very slightly smaller, not worth the slowdown. Write to the given OutputStream in another thread: http://stackoverflow.com/a/12532222
+
+
+## Even Simpler?
+
+Encouraged by these results, I gave my original text OSM format a quick makeover and performed some similar tests. Here's an example of the format:
+
+```
+W 71284210 oneway=yes;highway=service;service=driveway
+N 806988980 45.578648 -122.116409 
+N 416781310 45.578648 -122.116325 
+N 416781311 45.578667 -122.116150 
+N 416781313
+N 1732501379 45.578812 -122.115952 
+N 416781318 45.578857 -122.115974 
+N 416781319
+W 71284228 oneway=yes;highway=service;service=driveway
+N 697817401
+N 416781317
+N 806988978
+N 806988979 45.578663 -122.117027 
+N 806988980
+W 77332473 name=Wahkeena Creek;waterway=stream
+N 1583403028 45.568100 -122.123848 natural=spring
+N 1583403039 45.569069 -122.124008 
+N 1583403045 45.569500 -122.124374 
+N 1583403050 45.569847 -122.124413 
+N 910313602 45.570301 -122.125191 
+N 910313601 45.570759 -122.125420 name=Fairy Falls;natural=waterfall
+N 910313600 45.571869 -122.126358 
+N 910313599 45.573284 -122.126587 
+N 910313598 45.573830 -122.126984 
+N 910313597 45.574535 -122.127533 name=Wahkena Falls;natural=waterfall
+N 910313596 45.575069 -122.127907 
+N 910313595 45.575619 -122.128647 
+N 910313594 45.575821 -122.129097 
+N 910313592 45.576115 -122.129753 
+N 910313591 45.576450 -122.130287 
+N 910313589 45.576523 -122.130661 
+N 697543558
+```
+
+It's extremely simple: each line is an OSM entity. The first field gives the element type (W=way, N=node, R=relation). Each way is followed by the nodes that make it up, in order. The full detail of each node is included any time it appears: a node line includes the fields [N id lat lon tags]. The whole thing is piped through gzip to compress out repetitive tokens and number fragments.
+
+An XML or PBF OSM file would include the ID once in the node itself, then once each time the node is referenced in a way. Here, because all the node detail is included directly in the ways, we don't repeat the node IDs twice.
+
+Originally the full details of a node were given only the first time it appeared, and only its ID was given thereafter. While appealing because it removes redundant information, this optimization has a minor effect on the total size of the file and adds complexity, so it was removed. It might also yield a slight speedup on the consumer by avoiding repeated insertion of the same node in a database, but again the increase in fragility and complexity are probably not worth the improvement.
+
+In experiments with UK and US data, this format is only about 20-30 percent bigger than PBF, but as you can imagine the code to read and write it is extremely simple. It may turn out to be slower to read and write due to conversions back and forth from strings to numbers, but considering this simplicity maybe not. That needs to be tested.
+
